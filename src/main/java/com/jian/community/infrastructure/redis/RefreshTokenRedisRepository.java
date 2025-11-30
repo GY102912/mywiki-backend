@@ -2,6 +2,7 @@ package com.jian.community.infrastructure.redis;
 
 import com.jian.community.domain.repository.crud.RefreshTokenRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.redis.core.RedisCallback;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Repository;
 
@@ -33,5 +34,13 @@ public class RefreshTokenRedisRepository implements RefreshTokenRepository {
     public void delete(String refreshToken) {
         String key = redisKeyManager.getRefreshTokenKey(refreshToken);
         redisTemplate.delete(key);
+    }
+
+    @Override
+    public void clear() {
+        redisTemplate.execute((RedisCallback<Void>) connection -> {
+            connection.serverCommands().flushDb();
+            return null;
+        });
     }
 }

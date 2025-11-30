@@ -66,7 +66,7 @@ public class JwtTokenProvider {
     }
 
     public String generateAccessToken(Long userId, Instant issuedAt) {
-        Instant expiresAt = issuedAt.plusSeconds(accessTokenValidityMs);
+        Instant expiresAt = issuedAt.plusMillis(accessTokenValidityMs);
         return Jwts.builder()
                 .setSubject(String.valueOf(userId))
                 .setIssuedAt(Date.from(issuedAt))
@@ -76,7 +76,7 @@ public class JwtTokenProvider {
     }
 
     public String generateRefreshToken(Long userId, Instant issuedAt) {
-        Instant expiresAt = issuedAt.plusSeconds(refreshTokenValidityMs);
+        Instant expiresAt = issuedAt.plusMillis(refreshTokenValidityMs);
         return Jwts.builder()
                 .setSubject(String.valueOf(userId))
                 .setIssuedAt(Date.from(issuedAt))

@@ -20,6 +20,7 @@ import java.time.Duration;
 import java.time.Instant;
 
 @Service
+@Transactional
 @RequiredArgsConstructor
 public class AuthenticationService {
 
@@ -32,7 +33,6 @@ public class AuthenticationService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
-    @Transactional(readOnly = true)
     public TokensResponse login(String email, String password) {
         User user = userRepository.findByEmailAndIsDeletedFalse(email)
                 .orElseThrow(() -> new ResourceNotFoundException(ErrorMessage.USER_NOT_EXISTS));

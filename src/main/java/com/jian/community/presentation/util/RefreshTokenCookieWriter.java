@@ -19,7 +19,7 @@ public class RefreshTokenCookieWriter {
         response.addHeader("Set-Cookie", cookie.toString());
     }
 
-    private ResponseCookie createCookie(String value) {
+    public ResponseCookie createCookie(String value) {
         int maxAge = (int) (refreshTokenValidityMs / 1000);
 
         return ResponseCookie.from(refreshTokenCookieName, value)

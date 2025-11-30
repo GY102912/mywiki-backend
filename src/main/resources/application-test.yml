@@ -1,0 +1,31 @@
+spring:
+  sql.init.mode: never
+
+  jpa:
+    hibernate.ddl-auto: update
+    properties.hibernate.jdbc:
+          batch_size: 100
+          order_inserts: true
+          order_updates: true
+
+app:
+  image:
+    base-url: http://localhost:8080
+
+jwt:
+  secret: 78b35e3f675793b5ed64a6af35bf4c0a966e62dd6a749088394c57c4c9511c52
+  access-token:
+    validity: 1800000   # 30분
+  refresh-token:
+    validity: 604800000 # 7일
+    cookie-name: refresh_token
+
+springdoc:
+  override-with-generic-response: false
+
+logging:
+  level:
+    root: DEBUG
+    javax.management.remote.rmi: WARN
+    sun.rmi.transport.tcp: WARN
+    com.zaxxer.hikari: WARN

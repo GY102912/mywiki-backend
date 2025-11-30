@@ -22,4 +22,6 @@ public interface UserRepository {
         return findByIdAndIsDeletedFalse(userId)
                 .orElseThrow(() -> new ResourceNotFoundException(ErrorMessage.USER_NOT_EXISTS));
     }
+
+    void clear();
 }

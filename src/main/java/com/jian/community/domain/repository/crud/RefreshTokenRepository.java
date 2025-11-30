@@ -9,4 +9,6 @@ public interface RefreshTokenRepository {
     Optional<Long> findUserIdByRefreshToken(String refreshToken);
 
     void delete(String refreshToken);
+
+    void clear();
 }
