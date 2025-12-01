@@ -208,13 +208,49 @@ class AuthenticationIntegrationTest {
                     .then().statusCode(201)
                     .extract().jsonPath().getString("accessToken");
 
-            assertThat(jwtTokenProvider.validateAccessToken(newAccessToken)).isTrue();
+            assertThat(jwtTokenProvider.isInvalidToken(newAccessToken)).isFalse();
             assertThat(refreshTokenRepository.findUserIdByRefreshToken(oldRefreshToken)).isNotPresent();
+        }
+
+        @Test
+        void 리프레시_토큰이_없는_경우_400을_반환한다() {
+            given()
+            .when().post("/tokens/reissue")
+            .then().statusCode(400);
+        }
+
+        @Test
+        void 리프레시_토큰이_만료된_경우_400을_반환한다() {
+            String email = "example@gmail.com";
+            String rawPassword = "example00!!";
+            User user = User.of(
+                    email,
+                    passwordEncoder.encode(rawPassword),
+                    "예시",
+                    "http://localhost:8080/files/images/img.png"
+            );
+            User saved = userRepository.save(user);
+
+            Long userId = saved.getId();
+            Instant issuedAt = Instant.now().minusMillis(refreshTokenValidityMs);
+            String oldRefreshToken = jwtTokenProvider.generateRefreshToken(userId, issuedAt);
+            refreshTokenRepository.save(oldRefreshToken, userId, refreshTokenValidityMs);
+
+            given().cookie(refreshTokenCookieWriter.createCookie(oldRefreshToken).toString())
+            .when().post("/tokens/reissue")
+            .then().statusCode(400);
         }
     }
 
     @Nested
     class AccessTokenTest {
+
+        @Test
+        void 요청_헤더에_액세스_토큰이_없는_경우_인증이_필요한_API_접근시_401을_반환한다() {
+            given()
+            .when().get("/users/me")
+            .then().statusCode(401);
+        }
 
         @Test
         void 액세스_토큰이_블랙리스트에_등록된_경우_인증이_필요한_API_접근시_401을_반환한다() {
@@ -251,6 +287,27 @@ class AuthenticationIntegrationTest {
             User saved = userRepository.save(user);
 
             Long userId = saved.getId();
+            Instant issuedAt = Instant.now().minusMillis(accessTokenValidityMs);
+            String accessToken = jwtTokenProvider.generateAccessToken(userId, issuedAt);
+
+            given().header("Authorization", "Bearer " + accessToken)
+                    .when().get("/users/me")
+                    .then().statusCode(401);
+        }
+
+        @Test
+        void 액세스_토큰의_사용자_아이디가_유효하지_않은_경우_인증이_필요한_API_접근시_401을_반환한다() {
+            String email = "example@gmail.com";
+            String rawPassword = "example00!!";
+            User user = User.of(
+                    email,
+                    passwordEncoder.encode(rawPassword),
+                    "예시",
+                    "http://localhost:8080/files/images/img.png"
+            );
+            userRepository.save(user);
+
+            Long userId = -1L;
             Instant issuedAt = Instant.now().minusMillis(accessTokenValidityMs);
             String accessToken = jwtTokenProvider.generateAccessToken(userId, issuedAt);
 
