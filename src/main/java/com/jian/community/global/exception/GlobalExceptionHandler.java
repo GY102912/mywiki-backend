@@ -5,6 +5,7 @@ import com.jian.community.application.exception.ResourceNotFoundException;
 import com.jian.community.application.exception.UserAlreadyExistsException;
 import com.jian.community.domain.exception.*;
 import com.jian.community.infrastructure.exception.FileStorageException;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.BindException;
 import org.springframework.validation.FieldError;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.util.Optional;
 
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -76,7 +78,8 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(DataConversionException.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-    public ErrorResponse handleDataConversionException() {
+    public ErrorResponse handleDataConversionException(DataConversionException e) {
+        log.error("Data conversion error: {}", e.getMessage());
         return new ErrorResponse(
                 ErrorCode.INTERNAL_SERVER_ERROR,
                 ErrorMessage.INTERNAL_SERVER_ERROR
@@ -85,7 +88,8 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-    public ErrorResponse handleUnexpectedException() {
+    public ErrorResponse handleUnexpectedException(Exception e) {
+        log.error("Internal server error: {}", e.getMessage());
         return new ErrorResponse(
                 ErrorCode.INTERNAL_SERVER_ERROR,
                 ErrorMessage.INTERNAL_SERVER_ERROR
