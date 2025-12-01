@@ -52,7 +52,7 @@ public class AuthenticationService {
     }
 
     public void logout(String accessToken) {
-        if (accessToken == null || !jwtTokenProvider.validateAccessToken(accessToken)) return;
+        if (accessToken == null || jwtTokenProvider.isInvalidToken(accessToken)) return;
 
         Instant expiresAt = jwtTokenProvider.parseClaims(accessToken).getExpiration().toInstant();
         long expiresInMillis = Duration.between(Instant.now(), expiresAt).toMillis();
@@ -61,7 +61,7 @@ public class AuthenticationService {
     }
 
     public TokensResponse reissue(String refreshToken) {
-        if (!StringUtils.hasText(refreshToken)) {
+        if (!StringUtils.hasText(refreshToken) || jwtTokenProvider.isInvalidToken(refreshToken)) {
             throw new InvalidCredentialsException();
         }
 

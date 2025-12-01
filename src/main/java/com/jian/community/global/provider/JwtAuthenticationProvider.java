@@ -8,12 +8,10 @@ import io.jsonwebtoken.Claims;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.stereotype.Component;
 
-import java.util.Collection;
 import java.util.List;
 
 @Component
@@ -27,7 +25,7 @@ public class JwtAuthenticationProvider implements AuthenticationProvider {
     @Override
     public Authentication authenticate(Authentication authentication) {
         String token = (String) authentication.getCredentials();
-        if (!jwtTokenProvider.validateAccessToken(token) || accessTokenBlacklistRepository.isBlacklisted(token)) {
+        if (jwtTokenProvider.isInvalidToken(token) || accessTokenBlacklistRepository.isBlacklisted(token)) {
             throw new InvalidCredentialsException();
         }
 

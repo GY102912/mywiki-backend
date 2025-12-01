@@ -1,8 +1,6 @@
 package com.jian.community.global.provider;
 
-import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
+import io.jsonwebtoken.*;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
@@ -11,6 +9,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
 import javax.crypto.SecretKey;
+import java.security.SignatureException;
 import java.time.Instant;
 import java.util.Date;
 
@@ -60,9 +59,14 @@ public class JwtTokenProvider {
                 .getBody();
     }
 
-    public boolean validateAccessToken(String token) {
-        Instant expiration = parseClaims(token).getExpiration().toInstant();
-        return expiration.isAfter(Instant.now());
+    public boolean isInvalidToken(String token) {
+        try {
+            Instant expiration = parseClaims(token).getExpiration().toInstant();
+            return expiration.isBefore(Instant.now());
+
+        } catch (JwtException | IllegalArgumentException e) {
+            return true;
+        }
     }
 
     public String generateAccessToken(Long userId, Instant issuedAt) {
