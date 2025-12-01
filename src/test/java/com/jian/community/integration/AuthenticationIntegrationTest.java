@@ -9,6 +9,7 @@ import com.jian.community.domain.repository.crud.RefreshTokenRepository;
 import com.jian.community.domain.repository.crud.UserRepository;
 import com.jian.community.global.provider.JwtTokenProvider;
 import com.jian.community.presentation.util.RefreshTokenCookieWriter;
+import com.jian.community.util.TestFixtures;
 import com.redis.testcontainers.RedisContainer;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
@@ -94,18 +95,17 @@ class AuthenticationIntegrationTest {
     @Nested
     class LoginTest {
 
-        @Test
-        void 이메일과_비밀번호가_유효하면_액세스_토큰과_201을_반환한다() {
-            String email = "example@gmail.com";
-            String rawPassword = "example00!!";
-            User user = User.of(
-                    email,
-                    passwordEncoder.encode(rawPassword),
-                    "예시",
-                    "http://localhost:8080/files/images/img.png"
+        @BeforeEach
+        void setUp() {
+            User user = TestFixtures.getUser(
+                    "example@gmail.com",
+                    passwordEncoder.encode("example00!!")
             );
             userRepository.save(user);
+        }
 
+        @Test
+        void 이메일과_비밀번호가_유효하면_액세스_토큰과_201을_반환한다() {
             given().contentType(ContentType.JSON)
                     .body("""
                     {"email": "example@gmail.com", "password": "example00!!"}
@@ -116,16 +116,6 @@ class AuthenticationIntegrationTest {
 
         @Test
         void 비밀번호가_틀리면_400을_반환한다() {
-            String email = "example@gmail.com";
-            String rawPassword = "example00!!";
-            User user = User.of(
-                    email,
-                    passwordEncoder.encode(rawPassword),
-                    "예시",
-                    "http://localhost:8080/files/images/img.png"
-            );
-            userRepository.save(user);
-
             given().contentType(ContentType.JSON)
                     .body("""
                     {"email": "example@gmail.com", "password": "wrong00!!"}
@@ -136,16 +126,6 @@ class AuthenticationIntegrationTest {
 
         @Test
         void 이메일이_존재하지_않으면_404을_반환한다() {
-            String email = "example@gmail.com";
-            String rawPassword = "example00!!";
-            User user = User.of(
-                    email,
-                    passwordEncoder.encode(rawPassword),
-                    "예시",
-                    "http://localhost:8080/files/images/img.png"
-            );
-            userRepository.save(user);
-
             given().contentType(ContentType.JSON)
                     .body("""
                     {"email": "wrong@gmail.com", "password": "example00!!"}
@@ -158,19 +138,16 @@ class AuthenticationIntegrationTest {
     @Nested
     class LogoutTest {
 
+        Long userId;
+
+        @BeforeEach
+        void setUp() {
+            User user = TestFixtures.getUser();
+            userId = userRepository.save(user).getId();
+        }
+
         @Test
         void 액세스_토큰이_유효한_경우_블랙리스트에_등록하고_204를_반환한다() {
-            String email = "example@gmail.com";
-            String rawPassword = "example00!!";
-            User user = User.of(
-                    email,
-                    passwordEncoder.encode(rawPassword),
-                    "예시",
-                    "http://localhost:8080/files/images/img.png"
-            );
-            User saved = userRepository.save(user);
-
-            Long userId = saved.getId();
             Instant issuedAt = Instant.now();
             String accessToken = jwtTokenProvider.generateAccessToken(userId, issuedAt);
 
@@ -185,19 +162,16 @@ class AuthenticationIntegrationTest {
     @Nested
     class ReissueTest {
 
+        Long userId;
+
+        @BeforeEach
+        void setUp() {
+            User user = TestFixtures.getUser();
+            userId = userRepository.save(user).getId();
+        }
+
         @Test
         void 리프레시_토큰이_유효한_경우_액세스_토큰과_리프레시_토큰을_재발급하고_201을_반환한다() {
-            String email = "example@gmail.com";
-            String rawPassword = "example00!!";
-            User user = User.of(
-                    email,
-                    passwordEncoder.encode(rawPassword),
-                    "예시",
-                    "http://localhost:8080/files/images/img.png"
-            );
-            User saved = userRepository.save(user);
-
-            Long userId = saved.getId();
             Instant issuedAt = Instant.now();
             String oldRefreshToken = jwtTokenProvider.generateRefreshToken(userId, issuedAt);
             refreshTokenRepository.save(oldRefreshToken, userId, refreshTokenValidityMs);
@@ -221,17 +195,6 @@ class AuthenticationIntegrationTest {
 
         @Test
         void 리프레시_토큰이_만료된_경우_400을_반환한다() {
-            String email = "example@gmail.com";
-            String rawPassword = "example00!!";
-            User user = User.of(
-                    email,
-                    passwordEncoder.encode(rawPassword),
-                    "예시",
-                    "http://localhost:8080/files/images/img.png"
-            );
-            User saved = userRepository.save(user);
-
-            Long userId = saved.getId();
             Instant issuedAt = Instant.now().minusMillis(refreshTokenValidityMs);
             String oldRefreshToken = jwtTokenProvider.generateRefreshToken(userId, issuedAt);
             refreshTokenRepository.save(oldRefreshToken, userId, refreshTokenValidityMs);
@@ -245,6 +208,14 @@ class AuthenticationIntegrationTest {
     @Nested
     class AccessTokenTest {
 
+        Long userId;
+
+        @BeforeEach
+        void setUp() {
+            User user = TestFixtures.getUser();
+            userId = userRepository.save(user).getId();
+        }
+
         @Test
         void 요청_헤더에_액세스_토큰이_없는_경우_인증이_필요한_API_접근시_401을_반환한다() {
             given()
@@ -254,17 +225,6 @@ class AuthenticationIntegrationTest {
 
         @Test
         void 액세스_토큰이_블랙리스트에_등록된_경우_인증이_필요한_API_접근시_401을_반환한다() {
-            String email = "example@gmail.com";
-            String rawPassword = "example00!!";
-            User user = User.of(
-                    email,
-                    passwordEncoder.encode(rawPassword),
-                    "예시",
-                    "http://localhost:8080/files/images/img.png"
-            );
-            User saved = userRepository.save(user);
-
-            Long userId = saved.getId();
             Instant issuedAt = Instant.now();
             String accessToken = jwtTokenProvider.generateAccessToken(userId, issuedAt);
             accessTokenBlacklistRepository.blacklist(accessToken, accessTokenValidityMs);
@@ -276,17 +236,6 @@ class AuthenticationIntegrationTest {
 
         @Test
         void 액세스_토큰이_만료된_경우_인증이_필요한_API_접근시_401을_반환한다() {
-            String email = "example@gmail.com";
-            String rawPassword = "example00!!";
-            User user = User.of(
-                    email,
-                    passwordEncoder.encode(rawPassword),
-                    "예시",
-                    "http://localhost:8080/files/images/img.png"
-            );
-            User saved = userRepository.save(user);
-
-            Long userId = saved.getId();
             Instant issuedAt = Instant.now().minusMillis(accessTokenValidityMs);
             String accessToken = jwtTokenProvider.generateAccessToken(userId, issuedAt);
 
@@ -297,19 +246,8 @@ class AuthenticationIntegrationTest {
 
         @Test
         void 액세스_토큰의_사용자_아이디가_유효하지_않은_경우_인증이_필요한_API_접근시_401을_반환한다() {
-            String email = "example@gmail.com";
-            String rawPassword = "example00!!";
-            User user = User.of(
-                    email,
-                    passwordEncoder.encode(rawPassword),
-                    "예시",
-                    "http://localhost:8080/files/images/img.png"
-            );
-            userRepository.save(user);
-
-            Long userId = -1L;
             Instant issuedAt = Instant.now().minusMillis(accessTokenValidityMs);
-            String accessToken = jwtTokenProvider.generateAccessToken(userId, issuedAt);
+            String accessToken = jwtTokenProvider.generateAccessToken(-1L, issuedAt);
 
             given().header("Authorization", "Bearer " + accessToken)
                     .when().get("/users/me")
