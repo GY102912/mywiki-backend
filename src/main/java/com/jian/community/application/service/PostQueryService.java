@@ -49,19 +49,19 @@ public class PostQueryService {
         });
     }
 
-    public PostDetailResponse getPostDetail(Long postId, Long userId) {
+    public PostDetailResponse getPostDetail(Long postId, Long readerId) {
         Post post = postRepository.findByIdAndIsDeletedFalseOrThrow(postId);
         User writer = userRepository.findByIdAndIsDeletedFalseOrThrow(post.getUser().getId());
-        User reader = userRepository.findByIdAndIsDeletedFalseOrThrow(userId);
+        User reader = userRepository.findByIdAndIsDeletedFalseOrThrow(readerId);
 
         Boolean isWriter = post.isWrittenBy(reader);
-        Boolean isLiked = postLikeRepository.existsByIdPostIdAndUserIdAndIsDeletedFalse(postId, userId);
+        Boolean isLiked = postLikeRepository.existsByIdPostIdAndUserIdAndIsDeletedFalse(postId, readerId);
 
-        long likeCount = postLikeRepository.countByIdPostIdAndIsDeletedFalse(post.getId());
-        long commentCount = commentRepository.countByPostIdAndIsDeletedFalse(post.getId());
+        long likeCount = postLikeRepository.countByIdPostIdAndIsDeletedFalse(postId);
+        long commentCount = commentRepository.countByPostIdAndIsDeletedFalse(postId);
         PostView view = postViewRepository.findByPostIdOrThrow(postId);
 
-        CursorResponse<CommentResponse> commentPreview = commentService.getRecentComments(postId, userId);
+        CursorResponse<CommentResponse> commentPreview = commentService.getRecentComments(postId, readerId);
 
         eventPublisher.publishEvent(new PostViewEvent(postId)); // 게시글 조회 이벤트 발행
 

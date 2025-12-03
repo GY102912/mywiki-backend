@@ -33,12 +33,12 @@ public class CommentService {
     private final UserRepository userRepository;
 
     @Transactional(readOnly = true)
-    public CursorResponse<CommentResponse> getComments(Long postId, Long userId, LocalDateTime cursor) {
+    public CursorResponse<CommentResponse> getComments(Long postId, Long readerId, LocalDateTime cursor) {
         Post post = postRepository.findByIdAndIsDeletedFalseOrThrow(postId);
         CursorPage<Comment> page = commentQueryRepository
                 .findAllByPostIdAndIsDeletedFalseOrderByCreatedAtDesc(post.getId(), cursor, COMMENT_PAGE_SIZE);
 
-        User reader = userRepository.findByIdAndIsDeletedFalseOrThrow(userId);
+        User reader = userRepository.findByIdAndIsDeletedFalseOrThrow(readerId);
 
         return CursorPageMapper.toCursorResponse(page, comment -> {
             User writer = userRepository.findByIdAndIsDeletedFalseOrThrow(comment.getUser().getId());
@@ -49,14 +49,14 @@ public class CommentService {
     }
 
     @Transactional(readOnly = true)
-    public CursorResponse<CommentResponse> getRecentComments(Long postId, Long userId) {
-        return getComments(postId, userId, null);
+    public CursorResponse<CommentResponse> getRecentComments(Long postId, Long readerId) {
+        return getComments(postId, readerId, null);
     }
 
     @Transactional
-    public CommentResponse creatComment(Long postId, Long userId, CreateCommentRequest request) {
+    public CommentResponse creatComment(Long postId, Long writerId, CreateCommentRequest request) {
         Post post = postRepository.findByIdAndIsDeletedFalseOrThrow(postId);
-        User writer = userRepository.findByIdAndIsDeletedFalseOrThrow(userId);
+        User writer = userRepository.findByIdAndIsDeletedFalseOrThrow(writerId);
 
         Comment comment = Comment.of(post, writer, request.content());
         Comment saved = commentRepository.save(comment);
@@ -73,10 +73,10 @@ public class CommentService {
     }
 
     @Transactional
-    public void updateComment(Long postId, Long commentId, Long userId, UpdateCommentRequest request) {
+    public void updateComment(Long postId, Long commentId, Long writerId, UpdateCommentRequest request) {
         Post post = postRepository.findByIdAndIsDeletedFalseOrThrow(postId);
         Comment comment = commentRepository.findByIdAndIsDeletedFalseOrThrow(commentId);
-        User writer = userRepository.findByIdAndIsDeletedFalseOrThrow(userId);
+        User writer = userRepository.findByIdAndIsDeletedFalseOrThrow(writerId);
 
         validateCommandPermission(post, comment, writer);
 
@@ -84,10 +84,10 @@ public class CommentService {
     }
 
     @Transactional
-    public void deleteComment(Long postId, Long commentId, Long userId) {
+    public void deleteComment(Long postId, Long commentId, Long writerId) {
         Post post = postRepository.findByIdAndIsDeletedFalseOrThrow(postId);
         Comment comment = commentRepository.findByIdAndIsDeletedFalseOrThrow(commentId);
-        User writer = userRepository.findByIdAndIsDeletedFalseOrThrow(userId);
+        User writer = userRepository.findByIdAndIsDeletedFalseOrThrow(writerId);
 
         validateCommandPermission(post, comment, writer);
 

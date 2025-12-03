@@ -20,8 +20,8 @@ public class PostService {
     private final PostViewRepository postViewRepository;
     private final UserRepository userRepository;
 
-    public PostIdResponse createPost(Long userId, CreatePostRequest request) {
-        User writer = userRepository.findByIdAndIsDeletedFalseOrThrow(userId);
+    public PostIdResponse createPost(Long writerId, CreatePostRequest request) {
+        User writer = userRepository.findByIdAndIsDeletedFalseOrThrow(writerId);
         Post post = Post.of(
                 writer,
                 request.title(),
@@ -36,18 +36,18 @@ public class PostService {
         return new PostIdResponse(postId);
     }
 
-    public void updatePost(Long userId, Long postId, UpdatePostRequest request) {
+    public void updatePost(Long writerId, Long postId, UpdatePostRequest request) {
         Post post = postRepository.findByIdAndIsDeletedFalseOrThrow(postId);
-        User writer = userRepository.findByIdAndIsDeletedFalseOrThrow(userId);
+        User writer = userRepository.findByIdAndIsDeletedFalseOrThrow(writerId);
 
         validateCommandPermission(post, writer);
 
         post.update(request.title(), request.content(), request.postImageUrls());
     }
 
-    public void deletePost(Long userId, Long postId) {
+    public void deletePost(Long writerId, Long postId) {
         Post post = postRepository.findByIdAndIsDeletedFalseOrThrow(postId);
-        User writer = userRepository.findByIdAndIsDeletedFalseOrThrow(userId);
+        User writer = userRepository.findByIdAndIsDeletedFalseOrThrow(writerId);
 
         validateCommandPermission(post, writer);
 
