@@ -17,7 +17,7 @@ public class PostView {
     private Long postId;
 
     @Column(name = "count", nullable = false)
-    private Integer count = 0;
+    private Long count = 0L;
 
     public static PostView from(Long postId) {
         PostView postView = new PostView();

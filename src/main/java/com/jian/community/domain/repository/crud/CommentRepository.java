@@ -15,6 +15,10 @@ public interface CommentRepository {
 
     List<Comment> findByPostIdAndIsDeletedFalse(Long postId);
 
+    long countByPostIdAndIsDeletedFalse(Long postId);
+
+    List<Comment> findTop10ByPostIdAndIsDeletedFalseOrderByCreatedAtDesc(Long postId);
+
     default Comment findByIdAndIsDeletedFalseOrThrow(Long commentId) {
         return findByIdAndIsDeletedFalse(commentId)
                 .orElseThrow(() -> new ResourceNotFoundException(ErrorMessage.COMMENT_NOT_EXISTS));

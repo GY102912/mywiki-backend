@@ -19,4 +19,10 @@ public interface CommentJpaRepository extends CommentRepository, JpaRepository<C
 
     @Override
     List<Comment> findByPostIdAndIsDeletedFalse(Long postId);
+
+    @Override
+    long countByPostIdAndIsDeletedFalse(Long postId);
+
+    @Override
+    List<Comment> findTop10ByPostIdAndIsDeletedFalseOrderByCreatedAtDesc(Long postId);
 }

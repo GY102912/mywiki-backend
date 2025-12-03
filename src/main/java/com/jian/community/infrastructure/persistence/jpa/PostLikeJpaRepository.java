@@ -19,5 +19,11 @@ public interface PostLikeJpaRepository extends PostLikeRepository, JpaRepository
     List<PostLike> findByIdPostIdAndIsDeletedFalse(Long postId);
 
     @Override
+    long countByIdPostIdAndIsDeletedFalse(Long postId);
+
+    @Override
     Optional<PostLike> findByIdPostIdAndIdUserIdAndIsDeletedFalse(Long postId, Long userId);
+
+    @Override
+    Boolean existsByIdPostIdAndUserIdAndIsDeletedFalse(Long postId, Long userId);
 }

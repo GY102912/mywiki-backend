@@ -11,7 +11,7 @@ public class PostDtoMapper {
 
     public static PostResponse toPostResponse(
             Post post, User writer,
-            Integer likeCount, Integer commentCount, Integer viewCount
+            Long likeCount, Long commentCount, Long viewCount
     ) {
         return new PostResponse(
                 post.getId(),
@@ -28,7 +28,7 @@ public class PostDtoMapper {
 
     public static PostDetailResponse toPostDetailResponse(
             Post post, User writer, Boolean isWriter, Boolean isLiked,
-            Integer likeCount, Integer commentCount, Integer viewCount,
+            Long likeCount, Long commentCount, Long viewCount,
             CursorResponse<CommentResponse> commentPreview
     ) {
 

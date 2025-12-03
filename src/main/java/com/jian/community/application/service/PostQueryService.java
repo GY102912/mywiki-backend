@@ -40,11 +40,12 @@ public class PostQueryService {
 
         return CursorPageMapper.toCursorResponse(page, post -> {
             User writer = userRepository.findByIdAndIsDeletedFalseOrThrow(post.getUser().getId());
-            List<PostLike> likes = postLikeRepository.findByIdPostIdAndIsDeletedFalse(post.getId());
-            List<Comment> comments = commentRepository.findByPostIdAndIsDeletedFalse(post.getId());
+
+            long likeCount = postLikeRepository.countByIdPostIdAndIsDeletedFalse(post.getId());
+            long commentCount = commentRepository.countByPostIdAndIsDeletedFalse(post.getId());
             PostView view = postViewRepository.findByPostIdOrThrow(post.getId());
 
-            return PostDtoMapper.toPostResponse(post, writer, likes.size(), comments.size(), view.getCount());
+            return PostDtoMapper.toPostResponse(post, writer, likeCount, commentCount, view.getCount());
         });
     }
 
@@ -53,20 +54,20 @@ public class PostQueryService {
         User writer = userRepository.findByIdAndIsDeletedFalseOrThrow(post.getUser().getId());
         User reader = userRepository.findByIdAndIsDeletedFalseOrThrow(userId);
 
-        List<PostLike> likes = postLikeRepository.findByIdPostIdAndIsDeletedFalse(postId);
-        List<Comment> comments = commentRepository.findByPostIdAndIsDeletedFalse(postId);
-        PostView view = postViewRepository.findByPostIdOrThrow(postId);
-        CursorResponse<CommentResponse> commentPreview = commentService.getRecentComments(postId, userId);
-
         Boolean isWriter = post.isWrittenBy(reader);
-        Boolean isLiked = likes.stream()
-                .anyMatch(postLike -> postLike.getUser().getId().equals(reader.getId()));
+        Boolean isLiked = postLikeRepository.existsByIdPostIdAndUserIdAndIsDeletedFalse(postId, userId);
+
+        long likeCount = postLikeRepository.countByIdPostIdAndIsDeletedFalse(post.getId());
+        long commentCount = commentRepository.countByPostIdAndIsDeletedFalse(post.getId());
+        PostView view = postViewRepository.findByPostIdOrThrow(postId);
+
+        CursorResponse<CommentResponse> commentPreview = commentService.getRecentComments(postId, userId);
 
         eventPublisher.publishEvent(new PostViewEvent(postId)); // 게시글 조회 이벤트 발행
 
         return PostDtoMapper.toPostDetailResponse(
                 post, writer, isWriter, isLiked,
-                likes.size(), comments.size(), view.getCount(),
+                likeCount, commentCount, view.getCount(),
                 commentPreview
         );
     }

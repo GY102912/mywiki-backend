@@ -8,9 +8,9 @@ public record PostResponse(
         String title,
         String writerNickname,
         String writerProfileImageUrl,
-        Integer likeCount,
-        Integer commentCount,
-        Integer viewCount,
+        Long likeCount,
+        Long commentCount,
+        Long viewCount,
         LocalDateTime createdAt,
         LocalDateTime updatedAt
 ) {

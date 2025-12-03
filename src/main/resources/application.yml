@@ -3,4 +3,4 @@ spring:
     name: community
 
   profiles:
-    active: test
+    active: local
