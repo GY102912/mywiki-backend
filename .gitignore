@@ -41,3 +41,6 @@ out/
 
 ### Files ###
 files/
+
+### macOS ###
+.DS_Store

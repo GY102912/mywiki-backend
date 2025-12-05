@@ -31,9 +31,13 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     implementation 'org.springframework.boot:spring-boot-starter-security'
     implementation 'org.springframework.boot:spring-boot-starter-data-redis'
+    implementation 'org.springframework.boot:spring-boot-starter-cache'
 
     // MySQL
     implementation 'com.mysql:mysql-connector-j:9.4.0'
+
+    // Local Cache Caffeine
+    implementation 'com.github.ben-manes.caffeine:caffeine:3.2.3'
 
     // Bucket4j Java rate-limiting library
     implementation 'com.bucket4j:bucket4j-core:8.10.1'
