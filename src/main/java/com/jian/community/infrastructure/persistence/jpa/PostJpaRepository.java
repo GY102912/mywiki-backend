@@ -9,7 +9,7 @@ import org.springframework.stereotype.Repository;
 import java.util.Optional;
 
 @Repository
-public interface PostJpaRepository extends PostRepository, JpaRepository<Post, PostLikeId> {
+public interface PostJpaRepository extends PostRepository, JpaRepository<Post, Long> {
 
     @Override
     Post save(Post post);

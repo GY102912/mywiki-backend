@@ -8,6 +8,8 @@ import com.jian.community.domain.exception.UnauthorizedWriterException;
 import com.jian.community.domain.model.*;
 import com.jian.community.presentation.dto.*;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,6 +22,7 @@ public class PostService {
     private final PostViewRepository postViewRepository;
     private final UserRepository userRepository;
 
+    @CacheEvict(cacheNames = "recentPostListCache", key = "recent")
     public PostIdResponse createPost(Long writerId, CreatePostRequest request) {
         User writer = userRepository.findByIdAndIsDeletedFalseOrThrow(writerId);
         Post post = Post.of(
@@ -36,6 +39,7 @@ public class PostService {
         return new PostIdResponse(postId);
     }
 
+    @CacheEvict(cacheNames = "postDetailCache", key = "#postId")
     public void updatePost(Long writerId, Long postId, UpdatePostRequest request) {
         Post post = postRepository.findByIdAndIsDeletedFalseOrThrow(postId);
         User writer = userRepository.findByIdAndIsDeletedFalseOrThrow(writerId);
@@ -45,6 +49,7 @@ public class PostService {
         post.update(request.title(), request.content(), request.postImageUrls());
     }
 
+    @CacheEvict(cacheNames = "postDetailCache", key = "#postId")
     public void deletePost(Long writerId, Long postId) {
         Post post = postRepository.findByIdAndIsDeletedFalseOrThrow(postId);
         User writer = userRepository.findByIdAndIsDeletedFalseOrThrow(writerId);

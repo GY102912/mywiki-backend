@@ -33,6 +33,9 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-data-redis'
     implementation 'org.springframework.boot:spring-boot-starter-cache'
 
+    // 임시
+    testImplementation 'org.openjdk.jol:jol-core:0.17'
+
     // MySQL
     implementation 'com.mysql:mysql-connector-j:9.4.0'
 

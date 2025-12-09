@@ -21,6 +21,6 @@ public interface PostViewJpaRepository extends PostViewRepository, JpaRepository
 
     @Override
     @Modifying(clearAutomatically = true)
-    @Query(value = "UPDATE tb_post_view SET count = count + 1 WHERE post_id = :postId", nativeQuery = true)
-    void increaseCount(@Param("postId") Long postId);
+    @Query(value = "UPDATE tb_post_view SET count = count + :increment WHERE post_id = :postId", nativeQuery = true)
+    void increaseCount(@Param("postId") Long postId, @Param("increment") Long increment);
 }

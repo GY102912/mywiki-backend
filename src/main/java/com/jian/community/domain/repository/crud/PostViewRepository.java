@@ -12,7 +12,7 @@ public interface PostViewRepository {
 
     Optional<PostView> findByPostId(Long postId);
 
-    void increaseCount(Long postId);
+    void increaseCount(Long postId, Long increment);
 
     default PostView findByPostIdOrThrow(Long postId) {
         return findByPostId(postId)

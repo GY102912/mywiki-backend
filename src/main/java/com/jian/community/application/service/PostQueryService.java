@@ -12,6 +12,7 @@ import com.jian.community.presentation.dto.CursorResponse;
 import com.jian.community.presentation.dto.PostDetailResponse;
 import com.jian.community.presentation.dto.PostResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,20 +36,18 @@ public class PostQueryService {
     private final UserRepository userRepository;
     private final CommentService commentService;
 
-    public CursorResponse<PostResponse> getPosts(LocalDateTime cursor) {
-        CursorPage<Post> page = postQueryRepository.findAllAndIsDeletedFalseOrderByCreatedAtDesc(cursor, POST_PAGE_SIZE);
-
-        return CursorPageMapper.toCursorResponse(page, post -> {
-            User writer = userRepository.findByIdAndIsDeletedFalseOrThrow(post.getUser().getId());
-
-            long likeCount = postLikeRepository.countByIdPostIdAndIsDeletedFalse(post.getId());
-            long commentCount = commentRepository.countByPostIdAndIsDeletedFalse(post.getId());
-            PostView view = postViewRepository.findByPostIdOrThrow(post.getId());
-
-            return PostDtoMapper.toPostResponse(post, writer, likeCount, commentCount, view.getCount());
-        });
+    @Cacheable(cacheNames = "recentPostListCache", key = "recent")
+    public CursorResponse<PostResponse> getRecentPosts() {
+        CursorPage<Post> page = postQueryRepository.findAllAndIsDeletedFalseOrderByCreatedAtDesc(null, POST_PAGE_SIZE);
+        return CursorPageMapper.toCursorResponse(page, this::toPostResponse);
     }
 
+    public CursorResponse<PostResponse> getPosts(LocalDateTime cursor) {
+        CursorPage<Post> page = postQueryRepository.findAllAndIsDeletedFalseOrderByCreatedAtDesc(cursor, POST_PAGE_SIZE);
+        return CursorPageMapper.toCursorResponse(page, this::toPostResponse);
+    }
+
+    @Cacheable(cacheNames = "postDetailCache", key = "#postId")
     public PostDetailResponse getPostDetail(Long postId, Long readerId) {
         Post post = postRepository.findByIdAndIsDeletedFalseOrThrow(postId);
         User writer = userRepository.findByIdAndIsDeletedFalseOrThrow(post.getUser().getId());
@@ -70,5 +69,15 @@ public class PostQueryService {
                 likeCount, commentCount, view.getCount(),
                 commentPreview
         );
+    }
+
+    private PostResponse toPostResponse(Post post) {
+        User writer = userRepository.findByIdAndIsDeletedFalseOrThrow(post.getUser().getId());
+
+        long likeCount = postLikeRepository.countByIdPostIdAndIsDeletedFalse(post.getId());
+        long commentCount = commentRepository.countByPostIdAndIsDeletedFalse(post.getId());
+        PostView view = postViewRepository.findByPostIdOrThrow(post.getId());
+
+        return PostDtoMapper.toPostResponse(post, writer, likeCount, commentCount, view.getCount());
     }
 }

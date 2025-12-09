@@ -38,6 +38,7 @@ public class PostController {
     public CursorResponse<PostResponse> getPosts(
             @RequestParam(required = false) LocalDateTime cursor
     ) {
+        if (cursor == null) return postQueryService.getRecentPosts();
         return postQueryService.getPosts(cursor);
     }
 

@@ -9,6 +9,8 @@ import com.jian.community.domain.repository.crud.UserRepository;
 import com.jian.community.presentation.dto.*;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -50,12 +52,14 @@ public class UserService {
         eventPublisher.publishEvent(new UserDeleteEvent(userId));
     }
 
+    @Cacheable(cacheNames = "userProfileCache", key = "#userId")
     @Transactional(readOnly = true)
     public UserInfoResponse getUserInfo(Long userId) {
         User user = userRepository.findByIdAndIsDeletedFalseOrThrow(userId);
         return new UserInfoResponse(user.getEmail(), user.getNickname(), user.getProfileImageUrl());
     }
 
+    @CacheEvict(cacheNames = "userProfileCache", key = "#userId")
     @Transactional
     public UserInfoResponse updateUserInfo(Long userId, UpdateUserRequest request) {
         User user = userRepository.findByIdAndIsDeletedFalseOrThrow(userId);
