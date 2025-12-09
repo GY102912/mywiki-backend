@@ -56,7 +56,7 @@ public class UserService {
     @Transactional(readOnly = true)
     public UserInfoResponse getUserInfo(Long userId) {
         User user = userRepository.findByIdAndIsDeletedFalseOrThrow(userId);
-        return new UserInfoResponse(user.getEmail(), user.getNickname(), user.getProfileImageUrl());
+        return new UserInfoResponse(user.getId(), user.getEmail(), user.getNickname(), user.getProfileImageUrl());
     }
 
     @CacheEvict(cacheNames = "userProfileCache", key = "#userId")
@@ -65,7 +65,7 @@ public class UserService {
         User user = userRepository.findByIdAndIsDeletedFalseOrThrow(userId);
         user.update(request.nickname(), request.profileImageUrl());
 
-        return new UserInfoResponse(user.getEmail(), user.getNickname(), user.getProfileImageUrl());
+        return new UserInfoResponse(user.getId(), user.getEmail(), user.getNickname(), user.getProfileImageUrl());
     }
 
     @Transactional

@@ -13,6 +13,7 @@ public final class ExcludeUrlPatternMatcher {
     private static final AntPathMatcher ANT_PATH_MATCHER = new AntPathMatcher();
     private static final List<ExcludeUrlPattern> EXCLUDE_URL_PATTERNS = List.of(
             new ExcludeUrlPattern(HttpMethod.OPTIONS, "/**"),
+            new ExcludeUrlPattern(HttpMethod.GET, "/ws/**"), // WebSocket Handshake
             new ExcludeUrlPattern(HttpMethod.POST, "/tokens"),
             new ExcludeUrlPattern(HttpMethod.POST, "/tokens/reissue"),
             new ExcludeUrlPattern(HttpMethod.POST, "/users"),

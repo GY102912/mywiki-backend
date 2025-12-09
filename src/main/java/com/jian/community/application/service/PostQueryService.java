@@ -36,7 +36,7 @@ public class PostQueryService {
     private final UserRepository userRepository;
     private final CommentService commentService;
 
-    @Cacheable(cacheNames = "recentPostListCache", key = "recent")
+    @Cacheable(cacheNames = "recentPostListCache", key = "'recent'")
     public CursorResponse<PostResponse> getRecentPosts() {
         CursorPage<Post> page = postQueryRepository.findAllAndIsDeletedFalseOrderByCreatedAtDesc(null, POST_PAGE_SIZE);
         return CursorPageMapper.toCursorResponse(page, this::toPostResponse);

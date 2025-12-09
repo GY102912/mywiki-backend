@@ -37,7 +37,7 @@ springdoc:
 
 logging:
   level:
-    root: DEBUG
+    root: INFO
     javax.management.remote.rmi: WARN
     sun.rmi.transport.tcp: WARN
     com.zaxxer.hikari: WARN

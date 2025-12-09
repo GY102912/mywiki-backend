@@ -1,5 +1,7 @@
 package com.jian.community.presentation.dto;
 
+import com.jian.community.infrastructure.websocket.WebSocketMessage;
+
 import java.time.LocalDateTime;
 
 public record CommentResponse(
@@ -11,5 +13,6 @@ public record CommentResponse(
         String content,
         LocalDateTime createdAt,
         LocalDateTime updatedAt
-) {
+
+) implements WebSocketMessage {
 }

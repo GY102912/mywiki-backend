@@ -22,7 +22,7 @@ public class PostService {
     private final PostViewRepository postViewRepository;
     private final UserRepository userRepository;
 
-    @CacheEvict(cacheNames = "recentPostListCache", key = "recent")
+    @CacheEvict(cacheNames = "recentPostListCache", key = "'recent'")
     public PostIdResponse createPost(Long writerId, CreatePostRequest request) {
         User writer = userRepository.findByIdAndIsDeletedFalseOrThrow(writerId);
         Post post = Post.of(

@@ -3,6 +3,7 @@ package com.jian.community.application.service;
 import com.jian.community.application.mapper.CommentDtoMapper;
 import com.jian.community.application.mapper.CursorPageMapper;
 import com.jian.community.domain.dto.CursorPage;
+import com.jian.community.domain.event.CommentCreateEvent;
 import com.jian.community.domain.repository.query.CommentQueryRepository;
 import com.jian.community.global.exception.ErrorMessage;
 import com.jian.community.application.exception.ResourceNotFoundException;
@@ -16,6 +17,7 @@ import com.jian.community.presentation.dto.CreateCommentRequest;
 import com.jian.community.presentation.dto.CursorResponse;
 import com.jian.community.presentation.dto.UpdateCommentRequest;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,6 +33,7 @@ public class CommentService {
     private final CommentQueryRepository commentQueryRepository;
     private final PostRepository postRepository;
     private final UserRepository userRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Transactional(readOnly = true)
     public CursorResponse<CommentResponse> getComments(Long postId, Long readerId, LocalDateTime cursor) {
@@ -60,8 +63,7 @@ public class CommentService {
 
         Comment comment = Comment.of(post, writer, request.content());
         Comment saved = commentRepository.save(comment);
-
-        return new CommentResponse(
+        CommentResponse response = new CommentResponse(
                 saved.getId(),
                 writer.getNickname(),
                 writer.getProfileImageUrl(),
@@ -70,6 +72,9 @@ public class CommentService {
                 saved.getCreatedAt(),
                 saved.getUpdatedAt()
         );
+
+        eventPublisher.publishEvent(new CommentCreateEvent(postId, writerId, response));
+        return response;
     }
 
     @Transactional
