@@ -1,20 +1,18 @@
-# Community
+# Realtime
 
 ## 개요
 
-**Community**는 사람들과 온라인으로 자유롭게 소통하고 싶은 사용자를 위한 **커뮤니티 서비스**입니다.
+**Realtime**은 사람들과 온라인으로 자유롭게 실시간으로 소통하고 싶은 사용자를 위한 **커뮤니티 서비스**입니다.
 
-게시글 작성, 댓글 작성, 게시글 좋아요를 통해 내 이야기를 나누고 다른 사용자의 이야기에 공감해보세요.
+게시글 작성, 댓글 작성을 통해 내 이야기를 나누고 다른 사용자의 이야기에 공감해보세요.
 
 ## 기능
 
-- 게시글, 댓글 작성 및 조회와 게시글 좋아요 기능
+- WebSocket 기반 실시간 댓글 조회 및 댓글 작성 기능
+- 로컬 캐시 Caffeine을 활용하여 빠른 최신 게시글 목록, 게시글 상세 조회 및 게시글 작성 기능
 - Spring Security & JWT & Redis 기반의 안전하고 확장성 높은 사용자 인증 절차
 - Rate Limiting으로 과도한 요청 혹은 공격으로부터 시스템 보호
 - 서버 로컬 디스크에 업로드된 파일을 링크 기반으로 조회 및 출력
-
-## 데모
-[![마이위키 데모 영상](http://img.youtube.com/vi/1n0Gt7677lM/0.jpg)](https://youtu.be/1n0Gt7677lM)
 
 ## 디렉토리 구조
 
@@ -55,7 +53,7 @@ presentation
 1. 저장소 클론
     
     ```bash
-    git clone https://github.com/GY102912/mywiki-backend.git
+    git clone https://github.com/GY102912/realtime-backend.git
     cd mywiki-backend
     ```
     
@@ -85,10 +83,10 @@ presentation
 ## 의존성
 
 - Spring Boot 3.x
-- Spring Security
+- Spring Security, JWT(JJWT)
+- WebSocket (STOMP, SockJS)
 - Spring Data JPA, QueryDSL
-- Redis
+- Redis, Caffeine
+- Bucket4j (Rate Limiting)
 - MySQL 8.0
-- JJWT (JWT 토큰 인증)
-- Bucket4j (API Rate Limiting)
 - SpringDoc OpenAPI (Swagger UI)
